@@ -1,0 +1,56 @@
+name: AI CodeGuard Security Scan
+
+# IMPORTANT FOR FORKED PULL REQUESTS:
+# Use `pull_request` (NOT `pull_request_target`) so untrusted PR code never
+# executes with repository secrets or elevated write permissions.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
+        with:
+          python-version: "3.11"
+
+      - name: Install AI CodeGuard
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Install Gitleaks and OSV-Scanner (verify checksums in production)
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          sudo mv /tmp/gitleaks /usr/local/bin/gitleaks
+          curl -sSfL https://github.com/google/osv-scanner/releases/download/v1.9.1/osv-scanner_linux_amd64 -o /tmp/osv-scanner
+          chmod +x /tmp/osv-scanner
+          sudo mv /tmp/osv-scanner /usr/local/bin/osv-scanner
+
+      - name: Run AI CodeGuard scan (JSON report)
+        continue-on-error: true
+        run: |
+          mkdir -p codeguard-reports
+          ai-codeguard scan . --secrets --dependencies --format json --output codeguard-reports/report.json
+
+      - name: Upload redacted security report artifact
+        if: always()
+        uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882 # v4.4.3
+        with:
+          name: ai-codeguard-report
+          path: codeguard-reports/report.json
+          retention-days: 14

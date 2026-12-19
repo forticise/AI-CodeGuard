@@ -1,0 +1,42 @@
+# Forticise AI CodeGuard example configuration (.codeguard.yaml)
+# Copy this file to the root of your repository as `.codeguard.yaml`.
+# Never store API keys, tokens, or passwords directly in this file.
+
+version: 1
+
+scanners:
+  secrets: true
+  dependencies: true
+  sast: true
+  # Supply legally compatible local rule files or directories (Apache-2.0/MIT/internal).
+  # AI CodeGuard does not bundle Semgrep Registry rules due to licensing terms.
+  sast_rules_paths: []
+
+exclude:
+  - .git
+  - node_modules
+  - .venv
+  - venv
+  - dist
+  - build
+  - __pycache__
+
+output:
+  format: terminal
+  directory: ./codeguard-reports
+
+severity_threshold: LOW
+
+timeouts:
+  secrets: 120
+  dependencies: 180
+  sast: 180
+
+# Optional AI explanations (disabled by default; core scanning never requires AI).
+ai:
+  enabled: false
+  provider: none
+  model: null
+  endpoint: null
+  api_key_env: null
+  send_full_source: false

@@ -1,0 +1,6 @@
+{
+  "name": "Forticise AI CodeGuard",
+  "description": "Developer security scanner and workbench by Forticise integrating Gitleaks, OSV-Scanner, and licensing-safe static analysis with redacted reporting and automated tests.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
